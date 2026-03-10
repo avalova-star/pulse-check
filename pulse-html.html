@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Check 💜</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #0a0a14; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Arial, sans-serif; padding: 16px; }
+    .shell { width: 100%; max-width: 580px; background: #13131f; border-radius: 24px; border: 1px solid #252540; overflow: hidden; }
+    .header { background: #1a1a2e; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#7c3aed,#a855f7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 16px; }
+    .header-name { color: #fff; font-weight: 700; font-size: 16px; }
+    .header-sub { color: #555; font-size: 11px; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab { padding: 7px 14px; border-radius: 8px; border: 1px solid #252540; background: transparent; color: #666; cursor: pointer; font-size: 13px; }
+    .nav-tab.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
+    .settings-btn { background: none; border: 1px solid #252540; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 16px; }
+    .body { padding: 28px 22px; }
+    .center-box { text-align: center; padding: 16px 0; }
+    .big-text { color: #fff; font-size: 22px; font-weight: 700; margin-top: 8px; }
+    .gray-text { color: #666; font-size: 14px; margin-top: 8px; }
+    .question-title { color: #fff; font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .question-sub { color: #666; font-size: 13px; text-align: center; margin-bottom: 28px; }
+    .rating-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .rating-btn { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; border-radius: 16px; cursor: pointer; transition: all 0.18s; min-width: 64px; gap: 6px; border: 2px solid #252540; background: #1a1a2e; }
+    .rating-btn:hover { transform: scale(1.05); }
+    .rating-btn.selected { transform: scale(1.12); }
+    .rating-num { font-weight: 700; font-size: 15px; color: #555; }
+    .rating-btn.selected .rating-num { color: #fff; }
+    .rating-labels { display: flex; justify-content: space-between; color: #444; font-size: 11px; margin-bottom: 20px; }
+    .alert-box { background: #1a1a2e; border-radius: 14px; padding: 16px; border: 1px solid #f97316; }
+    .alert-title { color: #f97316; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .alert-sub { color: #888; font-size: 12px; margin-bottom: 12px; }
+    textarea { width: 100%; background: #13131f; border: 1px solid #252540; border-radius: 10px; color: #fff; padding: 10px 12px; font-size: 14px; resize: vertical; outline: none; font-family: inherit; }
+    .comment-err { color: #f97316; font-size: 12px; margin-top: 6px; }
+    .submit-btn { width: 100%; padding: 13px; border-radius: 12px; background: linear-gradient(135deg,#7c3aed,#a855f7); color: #fff; font-weight: 700; font-size: 16px; border: none; cursor: pointer; margin-top: 20px; }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .done-emoji-wrap { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; margin: 0 auto 16px; }
+    .done-rating { font-size: 32px; font-weight: 800; margin: 8px 0; }
+    .comment-bubble { background: #1a1a2e; border-radius: 12px; padding: 10px 16px; color: #aaa; font-size: 13px; font-style: italic; margin: 12px auto 0; max-width: 320px; }
+    .meta-text { color: #444; font-size: 12px; margin-top: 14px; }
+    .stats-row { display: flex; gap: 10px; margin-bottom: 22px; }
+    .stat-box { flex: 1; background: #1a1a2e; border-radius: 14px; padding: 14px 10px; text-align: center; border: 1px solid #252540; }
+    .stat-num { font-size: 26px; font-weight: 800; color: #6366f1; }
+    .stat-label { color: #555; font-size: 11px; margin-top: 4px; }
+    .week-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .week-tab { padding: 6px 14px; border-radius: 8px; border: 1px solid #252540; background: transparent; color: #666; cursor: pointer; font-size: 12px; }
+    .week-tab.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
+    .week-date-label { color: #555; font-size: 12px; margin-bottom: 14px; }
+    .day-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 20px; }
+    .day-card { border-radius: 14px; padding: 12px 6px; text-align: center; border: 1px solid #252540; background: #1a1a2e; transition: all 0.2s; }
+    .day-card.today { border-color: #7c3aed44; background: #7c3aed11; }
+    .day-name { color: #555; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+    .day-date-label { color: #333; font-size: 9px; margin-bottom: 6px; }
+    .day-empty { color: #333; font-size: 22px; margin-top: 8px; }
+    .comments-block { background: #1a1a2e; border-radius: 14px; padding: 16px; border: 1px solid #252540; }
+    .comments-title { color: #aaa; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+    .comment-row { font-size: 13px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+    /* Login */
+    .login-page { min-height: 100vh; background: #0a0a14; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .login-card { background: #13131f; border-radius: 24px; padding: 40px 36px; width: 100%; max-width: 400px; text-align: center; border: 1px solid #252540; }
+    .login-emoji { font-size: 52px; margin-bottom: 8px; }
+    .login-title { color: #fff; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .login-sub { color: #666; font-size: 14px; margin-bottom: 28px; }
+    input[type=text], input[type=password], input[type=date] { width: 100%; padding: 13px 16px; border-radius: 12px; border: 2px solid #252540; background: #1a1a2e; color: #fff; font-size: 15px; outline: none; margin-bottom: 12px; font-family: inherit; }
+    .trainer-link { background: none; border: none; color: #444; font-size: 12px; cursor: pointer; margin-top: 14px; text-decoration: underline; }
+    /* Modal */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal { background: #13131f; border-radius: 20px; padding: 32px 28px; width: 100%; max-width: 420px; border: 1px solid #252540; }
+    .modal-title { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { color: #666; font-size: 13px; margin-bottom: 20px; }
+    .field-label { color: #aaa; font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block; }
+    .week-num-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .week-num-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid #252540; background: #1a1a2e; color: #666; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .week-num-btn.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
+    .preview-box { background: #1a1a2e; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; border: 1px solid #252540; }
+    .preview-title { color: #555; font-size: 11px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
+    .preview-row { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+    .preview-week { color: #a855f7; font-weight: 700; width: 60px; font-size: 13px; }
+    .preview-dates { color: #888; font-size: 13px; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+    .cancel-btn { flex: 1; padding: 11px; border-radius: 12px; background: #1a1a2e; color: #888; font-weight: 600; font-size: 15px; border: 1px solid #252540; cursor: pointer; }
+    .pin-err { color: #ef4444; font-size: 12px; margin-bottom: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page" class="login-page">
+  <div class="login-card">
+    <div class="login-emoji">💜</div>
+    <h1 class="login-title">Pulse Check</h1>
+    <p class="login-sub">Track your well-being during onboarding</p>
+    <input type="text" id="name-input" placeholder="Enter your name..." />
+    <button class="submit-btn" onclick="handleLogin()">Get Started →</button>
+    <br>
+    <button class="trainer-link" onclick="openSettings()">⚙️ Trainer Settings</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+  <div class="shell">
+    <div class="header">
+      <div class="header-left">
+        <div class="avatar" id="avatar-letter">A</div>
+        <div>
+          <div class="header-name" id="header-name">Name</div>
+          <div class="header-sub" id="header-sub">Onboarding</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="settings-btn" onclick="openSettings()">⚙️</button>
+        <div class="nav-tabs">
+          <button class="nav-tab active" id="tab-today" onclick="switchView('today')">Today</button>
+          <button class="nav-tab" id="tab-history" onclick="switchView('history')">Progress</button>
+        </div>
+      </div>
+    </div>
+    <div class="body" id="main-body"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="overlay hidden">
+  <div class="modal">
+    <div id="settings-inner"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG — замінити ──────────────────────────────────────────
+const N8N_WEBHOOK = "https://YOUR_N8N_WEBHOOK_URL";
+const TRAINER_PIN = "1234";
+// ──────────────────────────────────────────────────────────────
+
+const EMOJIS = ["😞","😕","😐","😊","🤩"];
+const COLORS = ["#ef4444","#f97316","#eab308","#22c55e","#6366f1"];
+const BG_COLORS = ["#ef444422","#f9731622","#eab30822","#22c55e22","#6366f122"];
+const DAYS_SHORT = ["Mon","Tue","Wed","Thu","Fri"];
+const DAYS_FULL = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+
+let userName = localStorage.getItem("pulse_user") || "";
+let entries = JSON.parse(localStorage.getItem("pulse_entries") || "{}");
+let obStart = localStorage.getItem("ob_start") || "";
+let obWeeks = Number(localStorage.getItem("ob_weeks") || 4);
+let currentView = "today";
+let activeWeek = 0;
+let todayRating = null;
+let todayComment = "";
+let submitted = false;
+
+function getTodayKey() { return new Date().toISOString().split("T")[0]; }
+function getWeekDayIdx() { const m={1:0,2:1,3:2,4:3,5:4}; return m[new Date().getDay()]??null; }
+
+function addDays(d, n) {
+  const dt = new Date(d); dt.setDate(dt.getDate()+n);
+  return dt.toISOString().split("T")[0];
+}
+function formatRange(start) {
+  if (!start) return "";
+  const s = new Date(start), e = new Date(start);
+  e.setDate(e.getDate()+4);
+  const o = {month:"short",day:"numeric"};
+  return s.toLocaleDateString("en-US",o)+" – "+e.toLocaleDateString("en-US",o);
+}
+function buildWeeks() {
+  if (!obStart) return [];
+  return Array.from({length:obWeeks},(_,i)=>({
+    label:`Week ${i+1}`, start:addDays(obStart,i*7), dates:formatRange(addDays(obStart,i*7))
+  }));
+}
+
+// ── Init ──────────────────────────────────────────────────────
+window.onload = () => {
+  if (userName) showApp();
+  else showLogin();
+
+  const todayKey = getTodayKey();
+  if (entries[todayKey]) {
+    todayRating = entries[todayKey].rating;
+    todayComment = entries[todayKey].comment || "";
+    submitted = true;
+  }
+};
+
+function showLogin() {
+  document.getElementById("login-page").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.body.style.display = "";
+}
+function showApp() {
+  document.getElementById("login-page").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.body.style.display = "flex";
+  document.body.style.alignItems = "center";
+  document.body.style.justifyContent = "center";
+  document.getElementById("avatar-letter").textContent = userName[0].toUpperCase();
+  document.getElementById("header-name").textContent = userName;
+  const weeks = buildWeeks();
+  document.getElementById("header-sub").textContent = obStart
+    ? `Onboarding · ${obWeeks} weeks · starts ${new Date(obStart).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`
+    : "Onboarding";
+  renderView();
+}
+
+function handleLogin() {
+  const val = document.getElementById("name-input").value.trim();
+  if (!val) return;
+  userName = val;
+  localStorage.setItem("pulse_user", userName);
+  showApp();
+}
+document.getElementById("name-input").addEventListener("keydown", e => { if(e.key==="Enter") handleLogin(); });
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById("tab-today").classList.toggle("active", v==="today");
+  document.getElementById("tab-history").classList.toggle("active", v==="history");
+  renderView();
+}
+
+function renderView() {
+  const body = document.getElementById("main-body");
+  if (!obStart) { body.innerHTML = renderNoSchedule(); return; }
+  if (currentView === "today") body.innerHTML = renderToday();
+  else body.innerHTML = renderHistory();
+  if (currentView === "history") attachWeekTabs();
+}
+
+// ── TODAY ─────────────────────────────────────────────────────
+function renderToday() {
+  const isWeekend = getWeekDayIdx() === null;
+  const todayKey = getTodayKey();
+  const entry = entries[todayKey];
+  const weeks = buildWeeks();
+  const inPeriod = weeks.length > 0 && todayKey >= obStart && todayKey <= addDays(weeks[weeks.length-1].start, 4);
+
+  if (!inPeriod) return `<div class="center-box">
+    <div style="font-size:48px">🗓️</div>
+    <div class="big-text">${todayKey < obStart ? "Onboarding hasn't started yet" : "Onboarding has ended 🎉"}</div>
+    <div class="gray-text">${todayKey < obStart ? "Starts "+new Date(obStart).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}) : "Great job completing the program!"}</div>
+  </div>`;
+
+  if (isWeekend) return `<div class="center-box">
+    <div style="font-size:56px">🌴</div>
+    <div class="big-text">It's the weekend!</div>
+    <div class="gray-text">Check-ins are only on weekdays. Enjoy your time off 💜</div>
+  </div>`;
+
+  if (submitted || entry) {
+    const r = (entry?.rating || todayRating) - 1;
+    return `<div class="center-box">
+      <div class="done-emoji-wrap" style="background:${BG_COLORS[r]};border:3px solid ${COLORS[r]}">${EMOJIS[r]}</div>
+      <div class="big-text">Response recorded!</div>
+      <div class="done-rating" style="color:${COLORS[r]}">${r+1} / 5</div>
+      ${(entry?.comment||todayComment) ? `<div class="comment-bubble">💬 ${entry?.comment||todayComment}</div>` : ""}
+      <div class="meta-text">Submitted · ${todayKey}</div>
+    </div>`;
+  }
+
+  const dateStr = new Date().toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"});
+  return `
+    <div class="question-title">How are you feeling today?</div>
+    <div class="question-sub">${dateStr}</div>
+    <div class="rating-row" id="rating-row">
+      ${[1,2,3,4,5].map(n=>`
+        <button class="rating-btn${todayRating===n?' selected':''}" id="rbtn-${n}"
+          style="${todayRating===n?`background:${COLORS[n-1]};border-color:${COLORS[n-1]};box-shadow:0 0 18px ${COLORS[n-1]}55`:''}"
+          onclick="selectRating(${n})">
+          <span style="font-size:30px">${EMOJIS[n-1]}</span>
+          <span class="rating-num">${n}</span>
+        </button>`).join("")}
+    </div>
+    <div class="rating-labels"><span>Not great</span><span>Amazing!</span></div>
+    <div id="comment-area"></div>
+    <div id="submit-area"></div>
+  `;
+}
+
+function selectRating(n) {
+  todayRating = n;
+  document.querySelectorAll(".rating-btn").forEach((b,i)=>{
+    const r = i+1;
+    b.classList.toggle("selected", r===n);
+    b.style.background = r===n ? COLORS[r-1] : "#1a1a2e";
+    b.style.borderColor = r===n ? COLORS[r-1] : "#252540";
+    b.style.boxShadow = r===n ? `0 0 18px ${COLORS[r-1]}55` : "none";
+    b.style.transform = r===n ? "scale(1.12)" : "scale(1)";
+  });
+  renderCommentArea();
+}
+
+function renderCommentArea() {
+  const ca = document.getElementById("comment-area");
+  const sa = document.getElementById("submit-area");
+  if (!ca) return;
+  if (todayRating < 3) {
+    ca.innerHTML = `<div class="alert-box">
+      <div class="alert-title">⚠️ We're here to help!</div>
+      <div class="alert-sub">Tell us what's going on — your trainer will reach out today</div>
+      <textarea id="comment-input" rows="3" placeholder="What happened? What can we improve?" onchange="todayComment=this.value;renderSubmitBtn()">${todayComment}</textarea>
+      <div class="comment-err" id="comment-err" style="display:${todayComment.trim()?'none':'block'}">A comment is required when rating below 3</div>
+    </div>`;
+  } else { ca.innerHTML = ""; }
+  renderSubmitBtn();
+}
+
+function renderSubmitBtn() {
+  const sa = document.getElementById("submit-area");
+  if (!sa) return;
+  const disabled = (todayRating < 3 && !todayComment.trim());
+  sa.innerHTML = `<button class="submit-btn" onclick="handleSubmit()" ${disabled?'disabled':''}>Submit ✓</button>`;
+}
+
+async function handleSubmit() {
+  if (!todayRating) return;
+  const commentEl = document.getElementById("comment-input");
+  if (commentEl) todayComment = commentEl.value.trim();
+  if (todayRating < 3 && !todayComment) return;
+  const todayKey = getTodayKey();
+  const dayIdx = getWeekDayIdx();
+  const payload = { user:userName, date:todayKey, rating:todayRating, comment:todayComment, weekday:dayIdx!==null?DAYS_FULL[dayIdx]:"Unknown" };
+  entries[todayKey] = { rating:todayRating, comment:todayComment };
+  localStorage.setItem("pulse_entries", JSON.stringify(entries));
+  submitted = true;
+  try { await fetch(N8N_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),mode:"no-cors"}); } catch {}
+  renderView();
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function renderHistory() {
+  const weeks = buildWeeks();
+  const totalDays = Object.keys(entries).length;
+  const avg = totalDays ? (Object.values(entries).reduce((s,e)=>s+e.rating,0)/totalDays).toFixed(1) : "—";
+  const great = Object.values(entries).filter(e=>e.rating>=4).length;
+  const todayKey = getTodayKey();
+
+  const weekHtml = weeks[activeWeek] ? DAYS_SHORT.map((day,di)=>{
+    const key = addDays(weeks[activeWeek].start, di);
+    const entry = entries[key];
+    const isToday = key === todayKey;
+    const style = entry
+      ? `border-color:${COLORS[entry.rating-1]}44;background:${BG_COLORS[entry.rating-1]}`
+      : isToday ? "border-color:#7c3aed44;background:#7c3aed11" : "";
+    return `<div class="day-card${isToday?' today':''}" style="${style}">
+      <div class="day-name">${day}</div>
+      <div class="day-date-label">${key.slice(5)}</div>
+      ${entry
+        ? `<div style="font-size:24px">${EMOJIS[entry.rating-1]}</div>
+           <div style="color:${COLORS[entry.rating-1]};font-weight:800;font-size:16px">${entry.rating}/5</div>
+           ${entry.comment?'<div style="font-size:14px;margin-top:4px">💬</div>':''}`
+        : `<div class="${isToday?'':'day-empty'}" style="${isToday?'color:#7c3aed;font-size:18px':''}">—</div>`}
+    </div>`;
+  }).join("") : "";
+
+  const weekComments = weeks[activeWeek] ? DAYS_SHORT.map((_,di)=>{
+    const key = addDays(weeks[activeWeek].start, di);
+    return entries[key]?.comment ? `<div class="comment-row"><span style="color:${COLORS[entries[key].rating-1]};font-weight:700">${entries[key].rating}/5</span><span style="color:#aaa">${entries[key].comment}</span></div>` : "";
+  }).join("") : "";
+
+  return `
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num">${totalDays}</div><div class="stat-label">Days checked in</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#a855f7">${avg}</div><div class="stat-label">Avg. rating</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#22c55e">${great}</div><div class="stat-label">Great days 🌟</div></div>
+    </div>
+    <div class="week-tabs" id="week-tabs">
+      ${weeks.map((w,i)=>`<button class="week-tab${activeWeek===i?' active':''}" onclick="setWeek(${i})">${w.label}</button>`).join("")}
+    </div>
+    <div class="week-date-label">${weeks[activeWeek]?.dates||""}</div>
+    <div class="day-grid">${weekHtml}</div>
+    ${weekComments ? `<div class="comments-block"><div class="comments-title">Comments this week</div>${weekComments}</div>` : ""}
+  `;
+}
+
+function setWeek(i) { activeWeek = i; renderView(); }
+function attachWeekTabs() {}
+
+// ── NO SCHEDULE ───────────────────────────────────────────────
+function renderNoSchedule() {
+  return `<div class="center-box" style="padding:40px 0">
+    <div style="font-size:48px">📅</div>
+    <div class="big-text">No schedule set yet</div>
+    <div class="gray-text" style="margin-top:8px">Ask your trainer to configure the onboarding dates</div>
+    <button class="submit-btn" style="width:auto;padding:10px 24px;margin-top:20px" onclick="openSettings()">⚙️ Open Settings</button>
+  </div>`;
+}
+
+// ── SETTINGS MODAL ────────────────────────────────────────────
+function openSettings() {
+  document.getElementById("settings-modal").classList.remove("hidden");
+  renderSettingsPin();
+}
+function closeSettings() {
+  document.getElementById("settings-modal").classList.add("hidden");
+  obStart = localStorage.getItem("ob_start")||"";
+  obWeeks = Number(localStorage.getItem("ob_weeks")||4);
+  if (userName) showApp();
+}
+
+function renderSettingsPin() {
+  document.getElementById("settings-inner").innerHTML = `
+    <div class="modal-title">🔒 Trainer Access</div>
+    <div class="modal-sub">Enter your PIN to access settings</div>
+    <input type="password" id="pin-input" maxlength="6" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:20px" />
+    <div class="pin-err hidden" id="pin-err">Incorrect PIN</div>
+    <div class="modal-btns">
+      <button class="cancel-btn" onclick="closeSettings()">Cancel</button>
+      <button class="submit-btn" style="margin-top:0" onclick="checkPin()">Unlock →</button>
+    </div>
+  `;
+  document.getElementById("pin-input").addEventListener("keydown", e=>{ if(e.key==="Enter") checkPin(); });
+}
+
+function checkPin() {
+  const val = document.getElementById("pin-input").value;
+  if (val === TRAINER_PIN) renderSettingsForm();
+  else { document.getElementById("pin-err").classList.remove("hidden"); }
+}
+
+function renderSettingsForm() {
+  const weeks = buildPreviewWeeks(obStart, obWeeks);
+  document.getElementById("settings-inner").innerHTML = `
+    <div class="modal-title">⚙️ Onboarding Settings</div>
+    <div class="modal-sub">Set the schedule for this cohort</div>
+    <label class="field-label">Onboarding start date</label>
+    <input type="date" id="ob-start-input" value="${obStart}" onchange="updatePreview()" />
+    <label class="field-label">Number of weeks</label>
+    <div class="week-num-row" id="week-num-row">
+      ${[2,3,4,5,6,8].map(n=>`<button class="week-num-btn${obWeeks===n?' active':''}" onclick="setObWeeks(${n})">${n}</button>`).join("")}
+    </div>
+    <div class="preview-box" id="preview-box">${renderPreview(obStart, obWeeks)}</div>
+    <div class="modal-btns">
+      <button class="cancel-btn" onclick="closeSettings()">Cancel</button>
+      <button class="submit-btn" style="margin-top:0" onclick="saveSettings()">Save Settings</button>
+    </div>
+  `;
+}
+
+function buildPreviewWeeks(start, n) {
+  if (!start) return [];
+  return Array.from({length:n},(_,i)=>({label:`Week ${i+1}`,dates:formatRange(addDays(start,i*7))}));
+}
+function renderPreview(start, n) {
+  const ws = buildPreviewWeeks(start, n);
+  if (!ws.length) return `<div class="preview-title">Preview</div><div style="color:#555;font-size:13px">Pick a start date</div>`;
+  return `<div class="preview-title">Preview</div>${ws.map(w=>`<div class="preview-row"><span class="preview-week">${w.label}</span><span class="preview-dates">${w.dates}</span></div>`).join("")}`;
+}
+function updatePreview() {
+  const v = document.getElementById("ob-start-input").value;
+  document.getElementById("preview-box").innerHTML = renderPreview(v, obWeeks);
+}
+function setObWeeks(n) {
+  obWeeks = n;
+  document.querySelectorAll(".week-num-btn").forEach(b=>b.classList.toggle("active", Number(b.textContent)===n));
+  const v = document.getElementById("ob-start-input")?.value || obStart;
+  document.getElementById("preview-box").innerHTML = renderPreview(v, n);
+}
+function saveSettings() {
+  const v = document.getElementById("ob-start-input").value;
+  if (!v) return;
+  obStart = v; localStorage.setItem("ob_start", obStart);
+  localStorage.setItem("ob_weeks", obWeeks);
+  closeSettings();
+}
+</script>
+</body>
+</html>
