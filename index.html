@@ -1,472 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Pulse Check 💜</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; background: #0a0a14; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Arial, sans-serif; padding: 16px; }
-    .shell { width: 100%; max-width: 580px; background: #13131f; border-radius: 24px; border: 1px solid #252540; overflow: hidden; }
-    .header { background: #1a1a2e; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#7c3aed,#a855f7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 16px; }
-    .header-name { color: #fff; font-weight: 700; font-size: 16px; }
-    .header-sub { color: #555; font-size: 11px; }
-    .nav-tabs { display: flex; gap: 6px; }
-    .nav-tab { padding: 7px 14px; border-radius: 8px; border: 1px solid #252540; background: transparent; color: #666; cursor: pointer; font-size: 13px; }
-    .nav-tab.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
-    .settings-btn { background: none; border: 1px solid #252540; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 16px; }
-    .body { padding: 28px 22px; }
-    .center-box { text-align: center; padding: 16px 0; }
-    .big-text { color: #fff; font-size: 22px; font-weight: 700; margin-top: 8px; }
-    .gray-text { color: #666; font-size: 14px; margin-top: 8px; }
-    .question-title { color: #fff; font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 6px; }
-    .question-sub { color: #666; font-size: 13px; text-align: center; margin-bottom: 28px; }
-    .rating-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
-    .rating-btn { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; border-radius: 16px; cursor: pointer; transition: all 0.18s; min-width: 64px; gap: 6px; border: 2px solid #252540; background: #1a1a2e; }
-    .rating-btn:hover { transform: scale(1.05); }
-    .rating-btn.selected { transform: scale(1.12); }
-    .rating-num { font-weight: 700; font-size: 15px; color: #555; }
-    .rating-btn.selected .rating-num { color: #fff; }
-    .rating-labels { display: flex; justify-content: space-between; color: #444; font-size: 11px; margin-bottom: 20px; }
-    .alert-box { background: #1a1a2e; border-radius: 14px; padding: 16px; border: 1px solid #f97316; }
-    .alert-title { color: #f97316; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .alert-sub { color: #888; font-size: 12px; margin-bottom: 12px; }
-    textarea { width: 100%; background: #13131f; border: 1px solid #252540; border-radius: 10px; color: #fff; padding: 10px 12px; font-size: 14px; resize: vertical; outline: none; font-family: inherit; }
-    .comment-err { color: #f97316; font-size: 12px; margin-top: 6px; }
-    .submit-btn { width: 100%; padding: 13px; border-radius: 12px; background: linear-gradient(135deg,#7c3aed,#a855f7); color: #fff; font-weight: 700; font-size: 16px; border: none; cursor: pointer; margin-top: 20px; }
-    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .done-emoji-wrap { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; margin: 0 auto 16px; }
-    .done-rating { font-size: 32px; font-weight: 800; margin: 8px 0; }
-    .comment-bubble { background: #1a1a2e; border-radius: 12px; padding: 10px 16px; color: #aaa; font-size: 13px; font-style: italic; margin: 12px auto 0; max-width: 320px; }
-    .meta-text { color: #444; font-size: 12px; margin-top: 14px; }
-    .stats-row { display: flex; gap: 10px; margin-bottom: 22px; }
-    .stat-box { flex: 1; background: #1a1a2e; border-radius: 14px; padding: 14px 10px; text-align: center; border: 1px solid #252540; }
-    .stat-num { font-size: 26px; font-weight: 800; color: #6366f1; }
-    .stat-label { color: #555; font-size: 11px; margin-top: 4px; }
-    .week-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-    .week-tab { padding: 6px 14px; border-radius: 8px; border: 1px solid #252540; background: transparent; color: #666; cursor: pointer; font-size: 12px; }
-    .week-tab.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
-    .week-date-label { color: #555; font-size: 12px; margin-bottom: 14px; }
-    .day-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 20px; }
-    .day-card { border-radius: 14px; padding: 12px 6px; text-align: center; border: 1px solid #252540; background: #1a1a2e; transition: all 0.2s; }
-    .day-card.today { border-color: #7c3aed44; background: #7c3aed11; }
-    .day-name { color: #555; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
-    .day-date-label { color: #333; font-size: 9px; margin-bottom: 6px; }
-    .day-empty { color: #333; font-size: 22px; margin-top: 8px; }
-    .comments-block { background: #1a1a2e; border-radius: 14px; padding: 16px; border: 1px solid #252540; }
-    .comments-title { color: #aaa; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-    .comment-row { font-size: 13px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
-    /* Login */
-    .login-page { min-height: 100vh; background: #0a0a14; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'Segoe UI', Arial, sans-serif; }
-    .login-card { background: #13131f; border-radius: 24px; padding: 40px 36px; width: 100%; max-width: 400px; text-align: center; border: 1px solid #252540; }
-    .login-emoji { font-size: 52px; margin-bottom: 8px; }
-    .login-title { color: #fff; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
-    .login-sub { color: #666; font-size: 14px; margin-bottom: 28px; }
-    input[type=text], input[type=password], input[type=date] { width: 100%; padding: 13px 16px; border-radius: 12px; border: 2px solid #252540; background: #1a1a2e; color: #fff; font-size: 15px; outline: none; margin-bottom: 12px; font-family: inherit; }
-    .trainer-link { background: none; border: none; color: #444; font-size: 12px; cursor: pointer; margin-top: 14px; text-decoration: underline; }
-    /* Modal */
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-    .modal { background: #13131f; border-radius: 20px; padding: 32px 28px; width: 100%; max-width: 420px; border: 1px solid #252540; }
-    .modal-title { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .modal-sub { color: #666; font-size: 13px; margin-bottom: 20px; }
-    .field-label { color: #aaa; font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block; }
-    .week-num-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .week-num-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid #252540; background: #1a1a2e; color: #666; cursor: pointer; font-size: 14px; font-weight: 600; }
-    .week-num-btn.active { border-color: #7c3aed; background: #7c3aed22; color: #a855f7; font-weight: 700; }
-    .preview-box { background: #1a1a2e; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; border: 1px solid #252540; }
-    .preview-title { color: #555; font-size: 11px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
-    .preview-row { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
-    .preview-week { color: #a855f7; font-weight: 700; width: 60px; font-size: 13px; }
-    .preview-dates { color: #888; font-size: 13px; }
-    .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
-    .cancel-btn { flex: 1; padding: 11px; border-radius: 12px; background: #1a1a2e; color: #888; font-weight: 600; font-size: 15px; border: 1px solid #252540; cursor: pointer; }
-    .pin-err { color: #ef4444; font-size: 12px; margin-bottom: 8px; }
-    .hidden { display: none !important; }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
+<div id="root"></div>
+<script type="text/babel">
+  const { useState, useEffect } = React;
 
-<!-- LOGIN -->
-<div id="login-page" class="login-page">
-  <div class="login-card">
-    <div class="login-emoji">💜</div>
-    <h1 class="login-title">Pulse Check</h1>
-    <p class="login-sub">Track your well-being during onboarding</p>
-    <input type="text" id="name-input" placeholder="Enter your name..." />
-    <button class="submit-btn" onclick="handleLogin()">Get Started →</button>
-    <br>
-    <button class="trainer-link" onclick="openSettings()">⚙️ Trainer Settings</button>
-  </div>
-</div>
+  // ✏️ ЗАМІНИТИ на свій Apps Script URL:
+  const API = "https://n8n.hjoy.net/webhook/pulse";
+  const TRAINER_PIN = "1234";
 
-<!-- MAIN APP -->
-<div id="app" class="hidden">
-  <div class="shell">
-    <div class="header">
-      <div class="header-left">
-        <div class="avatar" id="avatar-letter">A</div>
-        <div>
-          <div class="header-name" id="header-name">Name</div>
-          <div class="header-sub" id="header-sub">Onboarding</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <button class="settings-btn" onclick="openSettings()">⚙️</button>
-        <div class="nav-tabs">
-          <button class="nav-tab active" id="tab-today" onclick="switchView('today')">Today</button>
-          <button class="nav-tab" id="tab-history" onclick="switchView('history')">Progress</button>
-        </div>
-      </div>
-    </div>
-    <div class="body" id="main-body"></div>
-  </div>
-</div>
+  const WEEKS = [{label:"Week 1",emoji:"⭐🍎"},{label:"Week 2",emoji:"🍏👏"},{label:"Week 3",emoji:"🍍✍️"},{label:"Week 4",emoji:"🍋🍐"}];
+  const DAYS  = ["Mon","Tue","Wed","Thu","Fri"];
+  const MOODS = [{v:1,e:"😞",bg:"bg-red-100",ri:"ring-red-400"},{v:2,e:"😕",bg:"bg-orange-100",ri:"ring-orange-400"},{v:3,e:"😐",bg:"bg-yellow-100",ri:"ring-yellow-400"},{v:4,e:"😊",bg:"bg-green-100",ri:"ring-green-400"},{v:5,e:"🤩",bg:"bg-emerald-100",ri:"ring-emerald-500"}];
+  const MBGS  = ["","bg-red-400","bg-orange-400","bg-yellow-400","bg-green-400","bg-emerald-500"];
 
-<!-- SETTINGS MODAL -->
-<div id="settings-modal" class="overlay hidden">
-  <div class="modal">
-    <div id="settings-inner"></div>
-  </div>
-</div>
+  function addDays(s,n){const d=new Date(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+  function fmt(s){return new Date(s).toLocaleDateString("en-GB",{day:"2-digit",month:"short"});}
+  function buildSched(sd){return WEEKS.map((w,wi)=>({...w,days:DAYS.map((d,di)=>{const iso=addDays(sd,wi*7+di);return{d,date:fmt(iso),iso};})}));}
 
-<script>
-// ── CONFIG — замінити ──────────────────────────────────────────
-const N8N_WEBHOOK = "https://n8n.hjoy.net/webhook/pulse-check";
-const TRAINER_PIN = "1234";
-// ──────────────────────────────────────────────────────────────
-
-const EMOJIS = ["😞","😕","😐","😊","🤩"];
-const COLORS = ["#ef4444","#f97316","#eab308","#22c55e","#6366f1"];
-const BG_COLORS = ["#ef444422","#f9731622","#eab30822","#22c55e22","#6366f122"];
-const DAYS_SHORT = ["Mon","Tue","Wed","Thu","Fri"];
-const DAYS_FULL = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
-
-let userName = localStorage.getItem("pulse_user") || "";
-let entries = JSON.parse(localStorage.getItem("pulse_entries") || "{}");
-let obStart = localStorage.getItem("ob_start") || "";
-let obWeeks = Number(localStorage.getItem("ob_weeks") || 4);
-let currentView = "today";
-let activeWeek = 0;
-let todayRating = null;
-let todayComment = "";
-let submitted = false;
-
-function getTodayKey() { return new Date().toISOString().split("T")[0]; }
-function getWeekDayIdx() { const m={1:0,2:1,3:2,4:3,5:4}; return m[new Date().getDay()]??null; }
-
-function addDays(d, n) {
-  const dt = new Date(d); dt.setDate(dt.getDate()+n);
-  return dt.toISOString().split("T")[0];
-}
-function formatRange(start) {
-  if (!start) return "";
-  const s = new Date(start), e = new Date(start);
-  e.setDate(e.getDate()+4);
-  const o = {month:"short",day:"numeric"};
-  return s.toLocaleDateString("en-US",o)+" – "+e.toLocaleDateString("en-US",o);
-}
-function buildWeeks() {
-  if (!obStart) return [];
-  return Array.from({length:obWeeks},(_,i)=>({
-    label:`Week ${i+1}`, start:addDays(obStart,i*7), dates:formatRange(addDays(obStart,i*7))
-  }));
-}
-
-// ── Init ──────────────────────────────────────────────────────
-window.onload = () => {
-  if (userName) showApp();
-  else showLogin();
-
-  const todayKey = getTodayKey();
-  if (entries[todayKey]) {
-    todayRating = entries[todayKey].rating;
-    todayComment = entries[todayKey].comment || "";
-    submitted = true;
+  // GET запит
+  async function apiGet(params) {
+    const url = API + "?" + new URLSearchParams(params);
+    const r = await fetch(url, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      mode: "cors",
+    });
+    return r.json();
   }
-};
-
-function showLogin() {
-  document.getElementById("login-page").classList.remove("hidden");
-  document.getElementById("app").classList.add("hidden");
-  document.body.style.display = "";
-}
-function showApp() {
-  document.getElementById("login-page").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.body.style.display = "flex";
-  document.body.style.alignItems = "center";
-  document.body.style.justifyContent = "center";
-  document.getElementById("avatar-letter").textContent = userName[0].toUpperCase();
-  document.getElementById("header-name").textContent = userName;
-  const weeks = buildWeeks();
-  document.getElementById("header-sub").textContent = obStart
-    ? `Onboarding · ${obWeeks} weeks · starts ${new Date(obStart).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`
-    : "Onboarding";
-  renderView();
-}
-
-function handleLogin() {
-  const val = document.getElementById("name-input").value.trim();
-  if (!val) return;
-  userName = val;
-  localStorage.setItem("pulse_user", userName);
-  showApp();
-}
-document.getElementById("name-input").addEventListener("keydown", e => { if(e.key==="Enter") handleLogin(); });
-
-function switchView(v) {
-  currentView = v;
-  document.getElementById("tab-today").classList.toggle("active", v==="today");
-  document.getElementById("tab-history").classList.toggle("active", v==="history");
-  renderView();
-}
-
-function renderView() {
-  const body = document.getElementById("main-body");
-  if (!obStart) { body.innerHTML = renderNoSchedule(); return; }
-  if (currentView === "today") body.innerHTML = renderToday();
-  else body.innerHTML = renderHistory();
-  if (currentView === "history") attachWeekTabs();
-}
-
-// ── TODAY ─────────────────────────────────────────────────────
-function renderToday() {
-  const isWeekend = getWeekDayIdx() === null;
-  const todayKey = getTodayKey();
-  const entry = entries[todayKey];
-  const weeks = buildWeeks();
-  const inPeriod = weeks.length > 0 && todayKey >= obStart && todayKey <= addDays(weeks[weeks.length-1].start, 4);
-
-  if (!inPeriod) return `<div class="center-box">
-    <div style="font-size:48px">🗓️</div>
-    <div class="big-text">${todayKey < obStart ? "Onboarding hasn't started yet" : "Onboarding has ended 🎉"}</div>
-    <div class="gray-text">${todayKey < obStart ? "Starts "+new Date(obStart).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}) : "Great job completing the program!"}</div>
-  </div>`;
-
-  if (isWeekend) return `<div class="center-box">
-    <div style="font-size:56px">🌴</div>
-    <div class="big-text">It's the weekend!</div>
-    <div class="gray-text">Check-ins are only on weekdays. Enjoy your time off 💜</div>
-  </div>`;
-
-  if (submitted || entry) {
-    const r = (entry?.rating || todayRating) - 1;
-    return `<div class="center-box">
-      <div class="done-emoji-wrap" style="background:${BG_COLORS[r]};border:3px solid ${COLORS[r]}">${EMOJIS[r]}</div>
-      <div class="big-text">Response recorded!</div>
-      <div class="done-rating" style="color:${COLORS[r]}">${r+1} / 5</div>
-      ${(entry?.comment||todayComment) ? `<div class="comment-bubble">💬 ${entry?.comment||todayComment}</div>` : ""}
-      <div class="meta-text">Submitted · ${todayKey}</div>
-    </div>`;
+  // POST запит
+  async function apiPost(body) {
+    const r = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      mode: "cors",
+      body: JSON.stringify(body)
+    });
+    return r.json();
   }
 
-  const dateStr = new Date().toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"});
-  return `
-    <div class="question-title">How are you feeling today?</div>
-    <div class="question-sub">${dateStr}</div>
-    <div class="rating-row" id="rating-row">
-      ${[1,2,3,4,5].map(n=>`
-        <button class="rating-btn${todayRating===n?' selected':''}" id="rbtn-${n}"
-          style="${todayRating===n?`background:${COLORS[n-1]};border-color:${COLORS[n-1]};box-shadow:0 0 18px ${COLORS[n-1]}55`:''}"
-          onclick="selectRating(${n})">
-          <span style="font-size:30px">${EMOJIS[n-1]}</span>
-          <span class="rating-num">${n}</span>
-        </button>`).join("")}
-    </div>
-    <div class="rating-labels"><span>Not great</span><span>Amazing!</span></div>
-    <div id="comment-area"></div>
-    <div id="submit-area"></div>
-  `;
-}
+  function Toast({t}){return <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-sm font-medium ${t.type==="ok"?"bg-green-500":"bg-orange-500"} text-white`}>{t.msg}</div>;}
 
-function selectRating(n) {
-  todayRating = n;
-  document.querySelectorAll(".rating-btn").forEach((b,i)=>{
-    const r = i+1;
-    b.classList.toggle("selected", r===n);
-    b.style.background = r===n ? COLORS[r-1] : "#1a1a2e";
-    b.style.borderColor = r===n ? COLORS[r-1] : "#252540";
-    b.style.boxShadow = r===n ? `0 0 18px ${COLORS[r-1]}55` : "none";
-    b.style.transform = r===n ? "scale(1.12)" : "scale(1)";
-  });
-  renderCommentArea();
-}
+  function App(){
+    const [view,setView]     = useState("login");
+    const [user,setUser]     = useState("");
+    const [nameIn,setNameIn] = useState("");
+    const [pinIn,setPinIn]   = useState("");
+    const [pinErr,setPinErr] = useState(false);
+    const [sched,setSched]   = useState(null);
+    const [startDate,setSD]  = useState("");
+    const [data,setData]     = useState({});
+    const [editing,setEdit]  = useState(null);
+    const [draft,setDraft]   = useState({mood:null,comment:""});
+    const [saving,setSaving] = useState(false);
+    const [loading,setLoad]  = useState(false);
+    const [toast,setToast]   = useState(null);
+    const [activeW,setAW]    = useState(0);
 
-function renderCommentArea() {
-  const ca = document.getElementById("comment-area");
-  const sa = document.getElementById("submit-area");
-  if (!ca) return;
-  if (todayRating < 3) {
-    ca.innerHTML = `<div class="alert-box">
-      <div class="alert-title">⚠️ We're here to help!</div>
-      <div class="alert-sub">Tell us what's going on — your trainer will reach out today</div>
-      <textarea id="comment-input" rows="3" placeholder="What happened? What can we improve?" onchange="todayComment=this.value;renderSubmitBtn()">${todayComment}</textarea>
-      <div class="comment-err" id="comment-err" style="display:${todayComment.trim()?'none':'block'}">A comment is required when rating below 3</div>
-    </div>`;
-  } else { ca.innerHTML = ""; }
-  renderSubmitBtn();
-}
+    useEffect(()=>{
+      apiGet({action:"schedule"}).then(r=>{
+        if(r?.startDate){setSched(buildSched(r.startDate));setSD(r.startDate);}
+      }).catch(()=>{});
+    },[]);
 
-function renderSubmitBtn() {
-  const sa = document.getElementById("submit-area");
-  if (!sa) return;
-  const disabled = (todayRating < 3 && !todayComment.trim());
-  sa.innerHTML = `<button class="submit-btn" onclick="handleSubmit()" ${disabled?'disabled':''}>Submit ✓</button>`;
-}
+    const showToast=(msg,type="ok")=>{setToast({msg,type});setTimeout(()=>setToast(null),3000);};
 
-async function handleSubmit() {
-  if (!todayRating) return;
-  const commentEl = document.getElementById("comment-input");
-  if (commentEl) todayComment = commentEl.value.trim();
-  if (todayRating < 3 && !todayComment) return;
-  const todayKey = getTodayKey();
-  const dayIdx = getWeekDayIdx();
-  const payload = { user:userName, date:todayKey, rating:todayRating, comment:todayComment, weekday:dayIdx!==null?DAYS_FULL[dayIdx]:"Unknown" };
-  entries[todayKey] = { rating:todayRating, comment:todayComment };
-  localStorage.setItem("pulse_entries", JSON.stringify(entries));
-  submitted = true;
-  try { await fetch(N8N_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),mode:"no-cors"}); } catch {}
-  renderView();
-}
+    const handleLogin=async()=>{
+      if(!nameIn.trim())return;
+      setLoad(true);
+      try{
+        const r = await apiGet({action:"load", agent: nameIn.trim()});
+        setData(r?.data||{});
+      }catch{setData({});}
+      setUser(nameIn.trim()); setView("agent"); setLoad(false);
+    };
 
-// ── HISTORY ───────────────────────────────────────────────────
-function renderHistory() {
-  const weeks = buildWeeks();
-  const totalDays = Object.keys(entries).length;
-  const avg = totalDays ? (Object.values(entries).reduce((s,e)=>s+e.rating,0)/totalDays).toFixed(1) : "—";
-  const great = Object.values(entries).filter(e=>e.rating>=4).length;
-  const todayKey = getTodayKey();
+    const handlePin=()=>{
+      if(pinIn===TRAINER_PIN){setPinErr(false);setView("trainer");}
+      else setPinErr(true);
+    };
 
-  const weekHtml = weeks[activeWeek] ? DAYS_SHORT.map((day,di)=>{
-    const key = addDays(weeks[activeWeek].start, di);
-    const entry = entries[key];
-    const isToday = key === todayKey;
-    const style = entry
-      ? `border-color:${COLORS[entry.rating-1]}44;background:${BG_COLORS[entry.rating-1]}`
-      : isToday ? "border-color:#7c3aed44;background:#7c3aed11" : "";
-    return `<div class="day-card${isToday?' today':''}" style="${style}">
-      <div class="day-name">${day}</div>
-      <div class="day-date-label">${key.slice(5)}</div>
-      ${entry
-        ? `<div style="font-size:24px">${EMOJIS[entry.rating-1]}</div>
-           <div style="color:${COLORS[entry.rating-1]};font-weight:800;font-size:16px">${entry.rating}/5</div>
-           ${entry.comment?'<div style="font-size:14px;margin-top:4px">💬</div>':''}`
-        : `<div class="${isToday?'':'day-empty'}" style="${isToday?'color:#7c3aed;font-size:18px':''}">—</div>`}
-    </div>`;
-  }).join("") : "";
+    const saveSched=async()=>{
+      if(!startDate)return showToast("⚠️ Pick a start date","warn");
+      await apiPost({action:"schedule", startDate}).catch(()=>{});
+      setSched(buildSched(startDate));
+      showToast("✅ Schedule saved!");
+    };
 
-  const weekComments = weeks[activeWeek] ? DAYS_SHORT.map((_,di)=>{
-    const key = addDays(weeks[activeWeek].start, di);
-    return entries[key]?.comment ? `<div class="comment-row"><span style="color:${COLORS[entries[key].rating-1]};font-weight:700">${entries[key].rating}/5</span><span style="color:#aaa">${entries[key].comment}</span></div>` : "";
-  }).join("") : "";
+    const saveEntry=async()=>{
+      if(!draft.mood)return showToast("⚠️ Select a mood first","warn");
+      if(draft.mood<3&&!draft.comment.trim())return showToast("⚠️ Leave a comment for your trainer","warn");
+      setSaving(true);
+      const [wk,day]=editing.split("_"); const wi=parseInt(wk.replace("W",""))-1;
+      const wo=sched?.[wi]; const dobj=wo?.days.find(d=>d.d===day);
+      const nd={...data,[editing]:{mood:draft.mood,comment:draft.comment,savedAt:new Date().toISOString()}};
+      setData(nd);
+      await apiPost({action:"entry", agent:user, week:wo?.label, day, date:dobj?.date, mood:draft.mood, comment:draft.comment, timestamp:new Date().toISOString()}).catch(()=>{});
+      setSaving(false); setEdit(null); showToast("✅ Saved!");
+    };
 
-  return `
-    <div class="stats-row">
-      <div class="stat-box"><div class="stat-num">${totalDays}</div><div class="stat-label">Days checked in</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:#a855f7">${avg}</div><div class="stat-label">Avg. rating</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:#22c55e">${great}</div><div class="stat-label">Great days 🌟</div></div>
-    </div>
-    <div class="week-tabs" id="week-tabs">
-      ${weeks.map((w,i)=>`<button class="week-tab${activeWeek===i?' active':''}" onclick="setWeek(${i})">${w.label}</button>`).join("")}
-    </div>
-    <div class="week-date-label">${weeks[activeWeek]?.dates||""}</div>
-    <div class="day-grid">${weekHtml}</div>
-    ${weekComments ? `<div class="comments-block"><div class="comments-title">Comments this week</div>${weekComments}</div>` : ""}
-  `;
-}
+    const wStats=wi=>{
+      if(!sched)return null;
+      const e=sched[wi].days.map(d=>data[`W${wi+1}_${d.d}`]).filter(Boolean);
+      return e.length?{avg:(e.reduce((s,x)=>s+x.mood,0)/e.length).toFixed(1)}:null;
+    };
+    const total=Object.keys(data).length;
+    const avg=total?(Object.values(data).reduce((s,e)=>s+e.mood,0)/total).toFixed(1):null;
 
-function setWeek(i) { activeWeek = i; renderView(); }
-function attachWeekTabs() {}
+    if(loading)return <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-violet-100"><div className="text-4xl animate-pulse">💜</div></div>;
 
-// ── NO SCHEDULE ───────────────────────────────────────────────
-function renderNoSchedule() {
-  return `<div class="center-box" style="padding:40px 0">
-    <div style="font-size:48px">📅</div>
-    <div class="big-text">No schedule set yet</div>
-    <div class="gray-text" style="margin-top:8px">Ask your trainer to configure the onboarding dates</div>
-    <button class="submit-btn" style="width:auto;padding:10px 24px;margin-top:20px" onclick="openSettings()">⚙️ Open Settings</button>
-  </div>`;
-}
+    if(view==="login")return(
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-violet-100 flex items-center justify-center p-4">
+        {toast&&<Toast t={toast}/>}
+        <div className="bg-white rounded-3xl shadow-xl p-8 w-full max-w-sm text-center">
+          <div className="text-5xl mb-3">💜</div>
+          <h1 className="text-2xl font-bold text-purple-800 mb-1">Pulse Check</h1>
+          <p className="text-gray-400 text-sm mb-6">Well-being tracker for your onboarding</p>
+          <input className="w-full border-2 border-purple-200 rounded-xl px-4 py-3 text-center focus:outline-none focus:border-purple-500 text-gray-700 mb-3" placeholder="Your full name" value={nameIn} onChange={e=>setNameIn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handleLogin()}/>
+          <button onClick={handleLogin} disabled={!nameIn.trim()} className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition-colors mb-4">Enter as Agent →</button>
+          <button onClick={()=>setView("trainerPin")} className="w-full border-2 border-purple-200 hover:border-purple-400 text-purple-600 text-sm font-medium py-2.5 rounded-xl transition-colors">🎓 Trainer login</button>
+        </div>
+      </div>
+    );
 
-// ── SETTINGS MODAL ────────────────────────────────────────────
-function openSettings() {
-  document.getElementById("settings-modal").classList.remove("hidden");
-  renderSettingsPin();
-}
-function closeSettings() {
-  document.getElementById("settings-modal").classList.add("hidden");
-  obStart = localStorage.getItem("ob_start")||"";
-  obWeeks = Number(localStorage.getItem("ob_weeks")||4);
-  if (userName) showApp();
-}
+    if(view==="trainerPin")return(
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-violet-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-xl p-8 w-full max-w-sm text-center">
+          <div className="text-4xl mb-3">🔐</div>
+          <h2 className="text-xl font-bold text-gray-800 mb-5">Trainer Access</h2>
+          <input type="password" className={`w-full border-2 rounded-xl px-4 py-3 text-center focus:outline-none text-gray-700 mb-3 ${pinErr?"border-red-400":"border-purple-200 focus:border-purple-500"}`} placeholder="Enter PIN" value={pinIn} onChange={e=>{setPinIn(e.target.value);setPinErr(false);}} onKeyDown={e=>e.key==="Enter"&&handlePin()}/>
+          {pinErr&&<p className="text-red-400 text-xs mb-2">Wrong PIN</p>}
+          <button onClick={handlePin} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-xl transition-colors mb-3">Enter</button>
+          <button onClick={()=>{setView("login");setPinIn("");setPinErr(false);}} className="text-gray-400 text-sm hover:text-gray-600">← Back</button>
+        </div>
+      </div>
+    );
 
-function renderSettingsPin() {
-  document.getElementById("settings-inner").innerHTML = `
-    <div class="modal-title">🔒 Trainer Access</div>
-    <div class="modal-sub">Enter your PIN to access settings</div>
-    <input type="password" id="pin-input" maxlength="6" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:20px" />
-    <div class="pin-err hidden" id="pin-err">Incorrect PIN</div>
-    <div class="modal-btns">
-      <button class="cancel-btn" onclick="closeSettings()">Cancel</button>
-      <button class="submit-btn" style="margin-top:0" onclick="checkPin()">Unlock →</button>
-    </div>
-  `;
-  document.getElementById("pin-input").addEventListener("keydown", e=>{ if(e.key==="Enter") checkPin(); });
-}
+    if(view==="trainer")return(
+      <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-100 p-4">
+        {toast&&<Toast t={toast}/>}
+        <div className="max-w-lg mx-auto">
+          <div className="bg-white rounded-3xl shadow-sm p-6 mb-4">
+            <div className="flex items-center justify-between mb-5">
+              <div><div className="text-xs text-purple-400 font-medium uppercase tracking-wide">Trainer Panel</div><h2 className="text-xl font-bold text-gray-800">Onboarding Schedule</h2></div>
+              <button onClick={()=>setView("login")} className="text-gray-400 text-sm hover:text-gray-600">← Exit</button>
+            </div>
+            <label className="block text-sm font-medium text-gray-600 mb-2">Start date <span className="text-purple-500">(Monday of Week 1)</span></label>
+            <input type="date" className="w-full border-2 border-purple-200 focus:border-purple-500 rounded-xl px-4 py-3 text-gray-700 focus:outline-none mb-4" value={startDate} onChange={e=>setSD(e.target.value)}/>
+            {startDate&&(
+              <div className="bg-purple-50 rounded-2xl p-4 mb-4 space-y-3">
+                {buildSched(startDate).map((w,wi)=>(
+                  <div key={wi}><div className="text-xs font-semibold text-purple-600 mb-1">{w.label} {w.emoji}</div>
+                  <div className="flex gap-2 flex-wrap">{w.days.map(({d,date})=>(
+                    <div key={d} className="bg-white rounded-xl px-3 py-1.5 text-center shadow-sm"><div className="text-xs font-bold text-gray-700">{d}</div><div className="text-xs text-gray-400">{date}</div></div>
+                  ))}</div></div>
+                ))}
+              </div>
+            )}
+            <button onClick={saveSched} disabled={!startDate} className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition-colors">💾 Save & publish schedule</button>
+          </div>
+        </div>
+      </div>
+    );
 
-function checkPin() {
-  const val = document.getElementById("pin-input").value;
-  if (val === TRAINER_PIN) renderSettingsForm();
-  else { document.getElementById("pin-err").classList.remove("hidden"); }
-}
+    return(
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-violet-100 p-4">
+        {toast&&<Toast t={toast}/>}
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white rounded-3xl shadow-sm p-5 mb-4 flex items-center justify-between">
+            <div><div className="text-xs text-purple-400 font-medium uppercase tracking-wide">Pulse Check</div><div className="text-xl font-bold text-gray-800">Hey, {user}! 👋</div></div>
+            <div className="flex gap-3">
+              <div className="bg-purple-50 rounded-2xl px-4 py-2 text-center"><div className="text-2xl font-bold text-purple-700">{total}<span className="text-gray-400 text-sm font-normal">/20</span></div><div className="text-xs text-gray-500">days filled</div></div>
+              {avg&&<div className="bg-purple-50 rounded-2xl px-4 py-2 text-center"><div className="text-2xl font-bold text-purple-700">{avg}</div><div className="text-xs text-gray-500">avg mood</div></div>}
+            </div>
+          </div>
+          {!sched?(
+            <div className="bg-white rounded-3xl shadow-sm p-10 text-center"><div className="text-4xl mb-3">📅</div><p className="text-gray-500 text-sm">The trainer hasn't set the schedule yet.<br/>Check back soon!</p></div>
+          ):(<>
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+              {sched.map((w,i)=>{const st=wStats(i);return(
+                <button key={i} onClick={()=>setAW(i)} className={`flex-shrink-0 rounded-2xl px-4 py-2 text-sm font-medium transition-all ${activeW===i?"bg-purple-600 text-white shadow-md":"bg-white text-gray-600 hover:bg-purple-50"}`}>
+                  {w.label} {w.emoji.slice(0,2)}{st&&<span className="ml-1 opacity-70">· {st.avg}</span>}
+                </button>
+              );})}
+            </div>
+            {sched.map((week,wIdx)=>wIdx!==activeW?null:(
+              <div key={wIdx} className="bg-white rounded-3xl shadow-sm p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div><h2 className="font-bold text-gray-800 text-lg">{week.label} {week.emoji}</h2><div className="text-sm text-gray-400">{week.days[0].date} – {week.days[4].date}</div></div>
+                  {wStats(wIdx)&&<div className="text-right"><div className="text-xs text-gray-400">Week avg</div><div className="text-xl font-bold text-purple-600">{wStats(wIdx).avg} / 5</div></div>}
+                </div>
+                <div className="space-y-3">
+                  {week.days.map(({d,date})=>{
+                    const key=`W${wIdx+1}_${d}`;const entry=data[key];const isEd=editing===key;
+                    return(
+                      <div key={key} className={`rounded-2xl border-2 transition-all ${isEd?"border-purple-400 bg-purple-50":entry?"border-gray-100 bg-gray-50":"border-dashed border-gray-200 bg-white"}`}>
+                        <div className="flex items-center gap-3 p-3">
+                          <div className="w-16 text-center flex-shrink-0"><div className="font-bold text-gray-700">{d}</div><div className="text-xs text-gray-400">{date}</div></div>
+                          {!isEd?(<>
+                            <div className="flex-1">{entry?(
+                              <div className="flex items-center gap-2">
+                                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold ${MBGS[entry.mood]}`}>{entry.mood}</span>
+                                <span className="text-lg">{MOODS[entry.mood-1].e}</span>
+                                {entry.comment&&<span className="text-xs text-gray-500 italic truncate max-w-xs">"{entry.comment}"</span>}
+                              </div>
+                            ):<span className="text-sm text-gray-400">Not filled yet</span>}</div>
+                            <button onClick={()=>{setEdit(key);setDraft({mood:entry?.mood||null,comment:entry?.comment||""});}} className="text-xs bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1.5 rounded-xl font-medium">{entry?"Edit":"Fill in"}</button>
+                          </>):(
+                            <div className="flex-1">
+                              <div className="flex gap-2 mb-3 flex-wrap">
+                                {MOODS.map(m=>(
+                                  <button key={m.v} onClick={()=>setDraft(p=>({...p,mood:m.v}))} className={`flex flex-col items-center px-3 py-2 rounded-xl border-2 transition-all ${draft.mood===m.v?`${m.bg} ${m.ri} ring-2`:"border-gray-200 bg-white"}`}>
+                                    <span className="text-xl">{m.e}</span><span className="font-bold text-gray-700 text-sm">{m.v}</span>
+                                  </button>
+                                ))}
+                              </div>
+                              {draft.mood!==null&&(<div>
+                                <label className={`text-xs mb-1 block ${draft.mood<3?"font-medium text-red-500":"text-gray-400"}`}>{draft.mood<3?"⚠️ Required: tell your trainer what's going on":"Optional comment"}</label>
+                                <textarea className="w-full border-2 border-gray-200 focus:border-purple-400 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none" rows={2} placeholder={draft.mood<3?"What's on your mind? 💬":"Anything to share?"} value={draft.comment} onChange={e=>setDraft(p=>({...p,comment:e.target.value}))}/>
+                              </div>)}
+                              <div className="flex gap-2 mt-2">
+                                <button onClick={saveEntry} disabled={saving} className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-4 py-2 rounded-xl disabled:opacity-50">{saving?"Saving…":"Save ✓"}</button>
+                                <button onClick={()=>setEdit(null)} className="text-gray-400 text-xs px-3 py-2 rounded-xl hover:bg-gray-100">Cancel</button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </>)}
+          <div className="text-center text-xs text-gray-400 mt-4 pb-4">Each day at 3:30 PM · Rate 1–5 · Comment required if below 3 💜</div>
+        </div>
+      </div>
+    );
+  }
 
-function renderSettingsForm() {
-  const weeks = buildPreviewWeeks(obStart, obWeeks);
-  document.getElementById("settings-inner").innerHTML = `
-    <div class="modal-title">⚙️ Onboarding Settings</div>
-    <div class="modal-sub">Set the schedule for this cohort</div>
-    <label class="field-label">Onboarding start date</label>
-    <input type="date" id="ob-start-input" value="${obStart}" onchange="updatePreview()" />
-    <label class="field-label">Number of weeks</label>
-    <div class="week-num-row" id="week-num-row">
-      ${[2,3,4,5,6,8].map(n=>`<button class="week-num-btn${obWeeks===n?' active':''}" onclick="setObWeeks(${n})">${n}</button>`).join("")}
-    </div>
-    <div class="preview-box" id="preview-box">${renderPreview(obStart, obWeeks)}</div>
-    <div class="modal-btns">
-      <button class="cancel-btn" onclick="closeSettings()">Cancel</button>
-      <button class="submit-btn" style="margin-top:0" onclick="saveSettings()">Save Settings</button>
-    </div>
-  `;
-}
-
-function buildPreviewWeeks(start, n) {
-  if (!start) return [];
-  return Array.from({length:n},(_,i)=>({label:`Week ${i+1}`,dates:formatRange(addDays(start,i*7))}));
-}
-function renderPreview(start, n) {
-  const ws = buildPreviewWeeks(start, n);
-  if (!ws.length) return `<div class="preview-title">Preview</div><div style="color:#555;font-size:13px">Pick a start date</div>`;
-  return `<div class="preview-title">Preview</div>${ws.map(w=>`<div class="preview-row"><span class="preview-week">${w.label}</span><span class="preview-dates">${w.dates}</span></div>`).join("")}`;
-}
-function updatePreview() {
-  const v = document.getElementById("ob-start-input").value;
-  document.getElementById("preview-box").innerHTML = renderPreview(v, obWeeks);
-}
-function setObWeeks(n) {
-  obWeeks = n;
-  document.querySelectorAll(".week-num-btn").forEach(b=>b.classList.toggle("active", Number(b.textContent)===n));
-  const v = document.getElementById("ob-start-input")?.value || obStart;
-  document.getElementById("preview-box").innerHTML = renderPreview(v, n);
-}
-function saveSettings() {
-  const v = document.getElementById("ob-start-input").value;
-  if (!v) return;
-  obStart = v; localStorage.setItem("ob_start", obStart);
-  localStorage.setItem("ob_weeks", obWeeks);
-  closeSettings();
-}
+  ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 </body>
 </html>
